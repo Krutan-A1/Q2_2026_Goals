@@ -1,69 +1,49 @@
 # Q2 2026 RSA Integration Key Result Areas (KRAs) & Tasks
 
-This document details the Key Result Areas (KRAs) and specific mapped tasks for the **RSA Integration** project during Q2 2026. The goals focus on integrating and certifying Vigil with Genetec WebSDK and Milestone XProtect systems for Liminal-K, FenSense, and WeldSense.
+This document outlines the Key Result Areas (KRAs) and detailed task breakdowns for the **RSA Integration** project in Q2 2026. The focus is entirely on outcomes and deliverables rather than the engineering effort.
 
 ---
 
 ## 1. Genetec WebSDK VMS Integration & Certification Prep [P0]
 
 * **Owner:** `@Aakash`  
-* **Duration:** 12 Days (Beta: O=8, M=11, P=20)  
-* **Description:** Build a secure Genetec integration using the WebSDK to map and trigger alarms for Liminal-K, FenSense, and WeldSense. Develop authentication, session recovery, and event synchronization for operator control on the Genetec Security Desk.
+* **Duration:** 12 Days  
+* **Outcome-Oriented KRA:** Deliver a certified Genetec Security Center WebSDK integration for Liminal-K, FenSense, and WeldSense, supporting bidirectional alarm syncing, authentication, and live streaming on Genetec Security Desk.
 
-### SMART KRA Definition
+### Mapped Tasks (Detailed Explanations)
 
-| Dimension | Genetec WebSDK VMS Integration KRA |
-| :--- | :--- |
-| **Specific** | Build a secure connection to Genetec Security Center via WebSDK to trigger, update, and sync alarms/events from Liminal-K, FenSense, and WeldSense. |
-| **Measurable** | 100% of product alarm events successfully trigger in Genetec Security Desk; bidirectional acknowledge/reset sync verified with logs. |
-| **Achievable** | Build on the existing Vigil VMS manager layer, using Genetec WebSDK API guidelines and event-mapping schemas. |
-| **Relevant** | Enables integration with client-site Genetec Security Center VMS environments, preserving their existing security operational workflows. |
-| **Time-Bound** | Complete connection flows, per-product alarm mapping, and verification testing within 12 days. |
-
-### Mapped Tasks
-- [ ] **WebSDK Connection & Authentication Setup**  
-  * **Summary:** Implement secure token retrieval, session management, and keep-alive checks to maintain active connections with Genetec Security Center.
-- [ ] **Liminal-K Event Mapping to Genetec**  
-  * **Summary:** Map Kore alarms, sensor intrusion, relay board critical states, and zone events to Genetec alarm entities.
-- [ ] **FenSense Event Mapping to Genetec**  
-  * **Summary:** Map fence intrusion and cut detection events to trigger mapped Genetec alarms.
-- [ ] **WeldSense Event Mapping to Genetec**  
-  * **Summary:** Map per-wire cuts and intrusion threshold breaches to specific Genetec alarm identifiers.
-- [ ] **Acknowledge and Reset Synchronization**  
-  * **Summary:** Develop bidirectional synchronization logic to ensure that clearing or acknowledging alarms in Genetec updates Vigil and vice-versa.
-- [ ] **VAPT Compliance & Logging Audits**  
-  * **Summary:** Verify that all WebSDK tokens/credentials are secured server-side and log all API transactions cleanly for auditing.
+*   **[ ] Establish Secure WebSDK Connection & Authentication**  
+    *   *Explanation:* The integration requires secure token retrieval and session management. This task involves writing token generation, keep-alive routines, and session recovery scripts to maintain active communication with the Genetec WebSDK service.
+*   **[ ] Map Liminal-K Events to Genetec Alarms**  
+    *   *Explanation:* Kore alerts, sensor intrusion, and relay board statuses must trigger alarms in Genetec. The developer must write event mappings to link Liminal-K events to Genetec alarm entities.
+*   **[ ] Map FenSense Events to Genetec Alarms**  
+    *   *Explanation:* Fence intrusion and cut events must notify Genetec operators immediately. This task requires mapping FenSense event payloads to Genetec alarm triggers over WebSDK.
+*   **[ ] Map WeldSense Events to Genetec Alarms**  
+    *   *Explanation:* Per-wire cuts and resistance threshold breaches must be identifiable in Genetec. The developer must map WeldSense wire-cut events to specific Genetec alarm identifiers.
+*   **[ ] Bidirectional Acknowledge/Reset Synchronization**  
+    *   *Explanation:* When an operator clears an alarm in Genetec Security Desk, the state must sync back to Vigil, and vice versa. This task requires writing sync hooks to handle status updates in real-time.
+*   **[ ] Audit WebSDK Logging and Token Security**  
+    *   *Explanation:* Secure credential handling is required to pass VAPT certification. The developer must secure all WebSDK tokens server-side and log all API transactions cleanly for auditing.
 
 ---
 
 ## 2. Milestone XProtect Integration & Certification Prep [P0]
 
 * **Owner:** `@Krutan`  
-* **Duration:** 14 Days (Beta: O=10, M=13, P=22)  
-* **Description:** Update the Milestone XProtect SDK client integration using the C++ wrapper to map Kore alarms, fence cuts, and WeldSense events. Ensure compatibility with the Milestone 2025/26 releases and complete the official SDK certification checklist.
+* **Duration:** 14 Days  
+* **Outcome-Oriented KRA:** Deliver a certified Milestone XProtect integration package utilizing the C++ SDK wrapper that supports stable event streaming, alarm mapping, and automatic connection recovery.
 
-### SMART KRA Definition
+### Mapped Tasks (Detailed Explanations)
 
-| Dimension | Milestone XProtect Integration KRA |
-| :--- | :--- |
-| **Specific** | Update and harden the Milestone XProtect client integration using the C++ SDK wrapper to sync alarms across all three product lines. |
-| **Measurable** | Pass all checks in the official XProtect Client SDK certification checklist and resolve all performance/sluggishness issues. |
-| **Achievable** | Build on top of the existing Milestone SDK configuration wrapper, addressing connection drops and script compatibility issues. |
-| **Relevant** | Crucial for high-security enterprise sites using Milestone VMS systems for active perimeter monitoring. |
-| **Time-Bound** | Implement SDK updates, complete verification testing, and obtain certification prep sign-off within 14 days. |
-
-### Mapped Tasks
-- [ ] **#361: Milestone service not functioning with updated script on newer version**  
-  * **Summary:** Fix service startup issues and script incompatibilities on newer Milestone installations.  
-  * **Status:** New | **Assignee:** `@Niraj`
-- [ ] **#283: Updating Milestone integration on internal product website**  
-  * **Summary:** Document and publish the latest Milestone integration capabilities and setup guides on the internal product portal.  
-  * **Status:** New | **Assignee:** Krishna Patel
-- [ ] **Milestone SDK C++ Wrapper Stabilization**  
-  * **Summary:** Troubleshoot and fix SDK wrapper memory management issues to ensure continuous service uptime.
-- [ ] **Liminal-K / FenSense / WeldSense Alarm Mapping**  
-  * **Summary:** Connect and map specific device event payloads (Kore alerts, fence cuts, wire threshold breaches) to Milestone alarm entities.
-- [ ] **VMS Connection Recovery Logic**  
-  * **Summary:** Deploy robust client reconnect features to automatically re-establish communication with the XProtect Server after network dropouts.
-- [ ] **XProtect Certification Checklist Verification**  
-  * **Summary:** Execute and verify all checks in the Milestone SDK certification test checklist to ensure compliance.
+*   **[ ] #361: Fix Milestone Service Startup on Newer Versions**  
+    *   *Explanation:* The Milestone service fails to start on newer client installations due to script incompatibility with updated client software. This task requires rewriting the service manager integration scripts to match modern Milestone SDK classes.
+*   **[ ] #283: Update Integration Documentation on Product Website**  
+    *   *Explanation:* SIs lack clear instructions on how to configure and deploy the Milestone integration. This task involves updating the internal portal with step-by-step guides, troubleshooting procedures, and screenshots.
+*   **[ ] Stabilize Milestone SDK C++ Wrapper Memory Management**  
+    *   *Explanation:* Memory leaks in the C++ wrapper cause the service to crash during long periods of activity. The developer must profile memory allocation, fix pointer leaks, and compile the updated wrapper binaries.
+*   **[ ] Map Liminal-K / FenSense / WeldSense Events to Milestone Alarms**  
+    *   *Explanation:* Sensor events must map to Milestone alarm definitions. This task requires configuring the Milestone VMS manager to map event triggers across all three product lines.
+*   **[ ] Implement Auto-Reconnect Logic for VMS Connection**  
+    *   *Explanation:* Network drops leave the integration in a disconnected state, requiring manual restarts. This task requires implementing client-side reconnect routines that automatically re-establish communication when networks recover.
+*   **[ ] Validate Milestone Certification Test Checklist**  
+    *   *Explanation:* The integration must pass all criteria in the Milestone SDK checklist before customer release. The developer must run all test cycles on the checklist and document the results.
