@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q2 2026 — Software Team KRA Plan</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #222d3f;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --kra: #60a5fa;
+      --goal: #a78bfa;
+      --done: #22c55e;
+      --open: #f59e0b;
+      --risk: #fb923c;
+      --blocked: #ef4444;
+      --partial: #c084fc;
+      --p0: #ef4444;
+      --p1: #f59e0b;
+      --p2: #6b7280;
+      --border: rgba(255,255,255,0.08);
+      --task-outcome: rgba(34,197,94,0.12);
+      --task-effort: rgba(255,255,255,0.03);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+    .deck { height: 100vh; position: relative; }
+    .slide { display: none; height: 100vh; padding: 32px 48px 84px; overflow-y: auto; animation: fadeIn 0.3s ease; }
+    .slide.active { display: flex; flex-direction: column; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    h1 { font-size: 2.3rem; font-weight: 700; line-height: 1.15; margin-bottom: 10px; }
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 10px; }
+    .subtitle { font-size: 0.95rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+    .meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+    .meta strong { color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .card h3 { font-size: 0.9rem; margin-bottom: 6px; color: var(--accent); }
+    .card p, .card li { font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
+    .card ul { padding-left: 16px; }
+    .card li { margin-bottom: 3px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.76rem; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface2); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.66rem; font-weight: 600; white-space: nowrap; }
+    .badge-done { background: rgba(34,197,94,0.2); color: var(--done); }
+    .badge-open { background: rgba(245,158,11,0.2); color: var(--open); }
+    .badge-risk { background: rgba(251,146,60,0.2); color: var(--risk); }
+    .badge-blocked { background: rgba(239,68,68,0.2); color: var(--blocked); }
+    .badge-partial { background: rgba(167,139,250,0.2); color: var(--partial); }
+    .badge-p0 { background: rgba(239,68,68,0.2); color: var(--p0); }
+    .badge-p1 { background: rgba(245,158,11,0.2); color: var(--p1); }
+    .badge-p2 { background: rgba(107,114,128,0.25); color: #9ca3af; }
+    .badge-kra { background: rgba(96,165,250,0.2); color: var(--kra); }
+    .badge-goal { background: rgba(167,139,250,0.2); color: var(--goal); }
+    .highlight-box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 0.85rem; line-height: 1.45; }
+    .done-box { background: rgba(34,197,94,0.12); border-left: 4px solid var(--done); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 0.85rem; }
+    .warn-box { background: rgba(239,68,68,0.1); border-left: 4px solid var(--blocked); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 0.85rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.7rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .hierarchy-demo { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.84rem; }
+    .hier-kra { padding: 10px 14px; background: rgba(96,165,250,0.12); border-left: 4px solid var(--kra); border-radius: 0 8px 8px 0; }
+    .hier-goal { margin-left: 24px; padding: 8px 12px; background: rgba(167,139,250,0.1); border-left: 3px solid var(--goal); border-radius: 0 6px 6px 0; }
+    .hier-task { margin-left: 48px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 0.78rem; color: var(--muted); }
+    .kra-block { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--kra); border-radius: 0 10px 10px 0; padding: 14px 16px; margin-bottom: 12px; }
+    .kra-head { margin-bottom: 10px; }
+    .kra-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .kra-title { font-size: 1.1rem; font-weight: 700; color: var(--kra); }
+    .kra-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .goal { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--goal); border-radius: 0 8px 8px 0; padding: 10px 12px; margin-bottom: 8px; }
+    .goal:last-child { margin-bottom: 0; }
+    .goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .goal-title { font-weight: 600; font-size: 0.86rem; flex: 1; }
+    .goal-meta { font-size: 0.76rem; color: var(--muted); line-height: 1.4; margin-bottom: 6px; }
+    .goal-meta strong { color: var(--text); font-weight: 600; }
+    .tasks { list-style: none; margin-top: 6px; }
+    .tasks li { font-size: 0.76rem; line-height: 1.4; padding: 5px 8px 5px 10px; margin-bottom: 4px; border-radius: 5px; }
+    .task-outcome { background: var(--task-outcome); border-left: 3px solid var(--done); color: var(--text); }
+    .task-outcome::before { content: "◆ "; color: var(--done); font-size: 0.65rem; }
+    .task-effort { background: var(--task-effort); border-left: 3px solid var(--muted); color: var(--muted); }
+    .task-effort::before { content: "▸ "; color: var(--muted); font-size: 0.65rem; }
+    .task-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 6px 0 3px; font-weight: 600; }
+    .phase-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .phase { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px; text-align: center; }
+    .phase-num { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .phase-name { font-size: 0.72rem; font-weight: 600; margin-top: 2px; }
+    .phase-desc { font-size: 0.66rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,20,25,0.96); border-top: 1px solid var(--border); padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; z-index: 100; }
+    .nav button { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .nav button:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .progress { font-size: 0.82rem; color: var(--muted); }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 55%; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); cursor: pointer; }
+    .dot.active { background: var(--accent); transform: scale(1.25); }
+    .title-slide { justify-content: center; }
+    .title-slide h1 { font-size: 2.6rem; }
+    .compact-list { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .compact-list li { margin-bottom: 3px; }
+    @media (max-width: 900px) {
+      .slide { padding: 22px 18px 76px; }
+      .grid-2, .grid-3, .grid-4, .phase-row { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { overflow: visible; }
+      .slide { display: block !important; page-break-after: always; height: auto; min-height: 100vh; }
+      .nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 Title -->
+  <section class="slide active title-slide">
+    <div class="slide-label">Software Team · Q2 2026</div>
+    <h1>KRA Plan</h1>
+    <p class="subtitle">Three-level structure for management review: <strong style="color:var(--kra)">KRA</strong> (what we commit to) → <strong style="color:var(--goal)">Goals</strong> (measurable outcomes) → <strong>Tasks</strong> (proof steps — mostly outcomes, some effort).</p>
+    <div class="meta">
+      <span><strong>Team:</strong> Niraj Rana · Krutan Lakeshri · Aakash Sharma</span>
+      <span><strong>Quarter:</strong> Apr – Jun 2026</span>
+      <span><strong>Updated:</strong> July 12, 2026</span>
+    </div>
+    <div class="grid-4" style="margin-top:24px;">
+      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">KRAs</div></div>
+      <div class="stat-card"><div class="stat-num">27</div><div class="stat-label">Goals</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--done)">1</div><div class="stat-label">KRA Closed</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--open)">5</div><div class="stat-label">KRAs Open</div></div>
+    </div>
+    <div class="highlight-box"><strong>Scope lock:</strong> Stabilization, security remediation, handover, and field readiness only. Solutions, Service, and Sales operate without R&D dependency by quarter end.</div>
+  </section>
+
+  <!-- 2 Hierarchy -->
+  <section class="slide">
+    <div class="slide-label">Structure</div>
+    <h2>KRA → Goals → Tasks</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. KRA — Key Result Area</h3>
+        <p><strong>Main title.</strong> One business commitment area per product or platform theme. Description states the outcome the organization gets — not what engineers will build.</p>
+      </div>
+      <div class="card">
+        <h3>2. Goals — Outcome Based</h3>
+        <p>Each KRA breaks into 2–7 goals. Every goal has a success measure, proof of closure, owner, and acceptance sign-off authority (TPS, Solutions, VAPT, client SPOC).</p>
+      </div>
+      <div class="card">
+        <h3>3. Tasks — Proof Steps</h3>
+        <p><strong>Outcome tasks</strong> (◆) — acceptance criteria phrased as business result.<br><strong>Effort tasks</strong> (▸) — implementation or tracker items supporting the goal. Management reviews goal closure, not task burn-down.</p>
+      </div>
+      <div class="card">
+        <h3>Closure rule — all three required</h3>
+        <ul>
+          <li>Proof document exists (test sheet, sign-off, VAPT note)</li>
+          <li>Acceptance owner confirms</li>
+          <li>HOTO complete where applicable (7-stage + TPS acknowledgment)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hierarchy-demo">
+      <div class="hier-kra"><span class="badge badge-kra">KRA</span> <strong>WeldSense Field-Ready Product</strong> — Solutions deploy and support WeldSense without R&D on every site call</div>
+      <div class="hier-goal"><span class="badge badge-goal">Goal A</span> Complete Vigil Product Experience — TPS parity walkthrough signed</div>
+      <div class="hier-task">◆ Operators arm/disarm WeldSense zones from Vigil like FenSense/Liminal-K</div>
+      <div class="hier-task">▸ Arm Zone UI missing (#382) — New</div>
+    </div>
+    <div class="phase-row">
+      <div class="phase"><div class="phase-num">1</div><div class="phase-name">Initiation</div><div class="phase-desc">Scope locked</div></div>
+      <div class="phase"><div class="phase-num">2</div><div class="phase-name">Planning</div><div class="phase-desc">Milestone Achievement Plan</div></div>
+      <div class="phase"><div class="phase-num">3</div><div class="phase-name">Execution</div><div class="phase-desc">Owners deliver proof</div></div>
+      <div class="phase"><div class="phase-num">4</div><div class="phase-name">Monitoring</div><div class="phase-desc">Bi-weekly KRA/goal status</div></div>
+      <div class="phase"><div class="phase-num">5</div><div class="phase-name">Closure</div><div class="phase-desc">HOTO + sign-off</div></div>
+    </div>
+  </section>
+
+  <!-- 3 KRA Dashboard -->
+  <section class="slide">
+    <div class="slide-label">Dashboard</div>
+    <h2>KRA Summary — Goals Roll-Up</h2>
+    <table>
+      <thead><tr><th>KRA</th><th>Description (Outcome)</th><th>Goals</th><th>Owner(s)</th><th>Sign-off</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-kra">KRA 1</span> RSA / VMS</td><td>Customer VMS workflows unchanged; A1 alarms appear in Genetec &amp; Milestone consoles</td><td>2</td><td>Aakash, Krutan</td><td>TPS (Viraj/Vikas)</td><td><span class="badge badge-done">Closed</span></td></tr>
+        <tr><td><span class="badge badge-kra">KRA 2</span> WeldSense</td><td>Solutions &amp; Service own WeldSense deployments end-to-end</td><td>6</td><td>Aakash, Niraj, Krutan</td><td>TPS, QA, Solutions</td><td><span class="badge badge-blocked">Blocked</span></td></tr>
+        <tr><td><span class="badge badge-kra">KRA 3</span> FenSense</td><td>Fence sites run securely; alarms behave after recovery; installers trust config</td><td>6</td><td>Niraj, Aakash</td><td>VAPT, TPS, Solutions</td><td><span class="badge badge-open">Open</span></td></tr>
+        <tr><td><span class="badge badge-kra">KRA 4</span> Liminal-K 3.0</td><td>Live sites have trustworthy alerts, usable controls, audit logs, stable controllers</td><td>7</td><td>Aakash, Krutan, Niraj</td><td>TPS, Solutions, QA</td><td><span class="badge badge-open">Open</span></td></tr>
+        <tr><td><span class="badge badge-kra">KRA 5</span> Client Experience</td><td>KSA, Sanjan, and Sales client-facing experiences work reliably</td><td>3</td><td>Aakash</td><td>Client SPOC, Solutions, Sales</td><td><span class="badge badge-open">Open</span></td></tr>
+        <tr><td><span class="badge badge-kra">KRA 6</span> Platform</td><td>Registry, compliance, and production traceability unblocked for Q2 batch</td><td>3</td><td>Niraj, Krutan</td><td>Service, Compliance, Production</td><td><span class="badge badge-open">Open</span></td></tr>
+      </tbody>
+    </table>
+    <div class="highlight-box">Management reviews <strong>goal closure</strong> per KRA — not Taiga issue counts or engineering hours.</div>
+  </section>
+
+  <!-- 4 Status -->
+  <section class="slide">
+    <div class="slide-label">Current State</div>
+    <h2>Where We Stand Today (July 2026)</h2>
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-num" style="color:var(--done)">1</div><div class="stat-label">KRA Closed</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--partial)">4</div><div class="stat-label">Goals Partially Evidenced</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--blocked)">2</div><div class="stat-label">Goals Blocked</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--open)">20</div><div class="stat-label">Goals Open</div></div>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="card">
+        <h3>Nearest goal closures</h3>
+        <ul class="compact-list">
+          <li><strong>FenSense Goal D</strong> — Installer config: 11 items Ready for Test</li>
+          <li><strong>WeldSense Goal D</strong> — Redundant proof: physical test #202 Ready for Test</li>
+          <li><strong>WeldSense Goal F</strong> — Simulator Epic #204 core dev Done</li>
+          <li><strong>KRA 1</strong> — Done per Annual Plan (Taiga #297/#298 need cleanup)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Blockers needing management</h3>
+        <ul class="compact-list">
+          <li><strong>WeldSense Goal E</strong> — HOTO training #197 Needs Info</li>
+          <li><strong>FenSense Goal E</strong> — Kakinada telemetry #426 Needs Info</li>
+          <li><strong>Liminal-K Goal E</strong> — Sanjan IoT SIM field test pending</li>
+          <li><strong>WeldSense Goal D</strong> — Shielded connectors #200 Needs Info</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn-box"><strong>Capacity:</strong> Aakash owns 14+ goals across KRAs 2–5. Confirm priority order so P0 goal closures are not spread thin.</div>
+  </section>
+
+  <!-- 5 KRA 1 RSA -->
+  <section class="slide">
+    <div class="slide-label">KRA 1</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 1</span><span class="kra-title">RSA / VMS Integration</span><span class="badge badge-done">Closed</span></div>
+        <p class="kra-desc">Customer sites keep their existing Genetec and Milestone operator workflows while Liminal-K, FenSense, and WeldSense feed alarms into the security console — no VMS replacement required.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal 1</span> Genetec RSA Integration Accepted</div><span class="badge badge-done">Done</span></div>
+        <div class="goal-meta"><strong>Success:</strong> Operator views, acknowledges, and clears A1 alarms from Security Desk; live events sync bidirectionally · <strong>Proof:</strong> Annual Plan Q2 ✅ · Viraj SPOC · <strong>Owner:</strong> Aakash</div>
+        <div class="task-label">Tasks</div>
+        <ul class="tasks">
+          <li class="task-outcome">Liminal-K, FenSense, WeldSense alarms usable from Genetec Security Desk at customer sites</li>
+          <li class="task-outcome">Kore alarms, intrusion, relay status, zone events, and PTZ actions forwarded per product</li>
+          <li class="task-effort">Close Taiga #297 tracker hygiene — still shows In Progress</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal 2</span> Milestone XProtect Integration Accepted</div><span class="badge badge-done">Done</span></div>
+        <div class="goal-meta"><strong>Success:</strong> Mapped alarms; auto-reconnect after network drop · <strong>Proof:</strong> Annual Plan Q2 ✅; certification checklist · <strong>Owner:</strong> Krutan · Vikas SPOC</div>
+        <div class="task-label">Tasks</div>
+        <ul class="tasks">
+          <li class="task-outcome">Electric Fence, Liminal-K, FenSense, WeldSense events trigger XProtect alarms without manual restart</li>
+          <li class="task-outcome">Fence intrusion, cut detection, per-wire cut, and threshold events visible to operators</li>
+          <li class="task-effort">Close Taiga #298 tracker hygiene — still shows In Progress</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight-box">Q2 rule: VMS work is <strong>regression-only</strong> under the relevant product KRA — not a new integration project.</div>
+  </section>
+
+  <!-- 6 KRA 2 WeldSense 1 -->
+  <section class="slide">
+    <div class="slide-label">KRA 2 · Goals A–C</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 2</span><span class="kra-title">WeldSense Field-Ready Product</span><span class="badge badge-blocked">Blocked</span></div>
+        <p class="kra-desc">Solutions and Service deploy, operate, and support WeldSense without calling R&D for every site issue. Six goals; HOTO (Goal E) is the quarter-critical closure gate.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal A</span> Complete Vigil Product Experience</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> TPS parity walkthrough — icon, arm zones, notifications, IP config · <strong>Proof:</strong> Signed parity checklist · <strong>Owner:</strong> Aakash · <strong>Sign-off:</strong> TPS</div>
+        <ul class="tasks">
+          <li class="task-outcome">Operators treat WeldSense equal to FenSense/Liminal-K — rotatable icon, arm/disarm zones, notifications</li>
+          <li class="task-outcome">Installers configure WeldSense on correct network subnet without manual workarounds</li>
+          <li class="task-effort">Default IP wrong subnet (#385) — New</li>
+          <li class="task-effort">Arm Zone missing in UI (#382) — New</li>
+          <li class="task-effort">Log labels show "LiminalKManager" (#381) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal B</span> Zero Duplicate or Broken Alerts</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Duplicate blocked with warning; 10-sensor test shows zero duplicates; trigger actions fire · <strong>Proof:</strong> TPS + Solutions test log · <strong>Owner:</strong> Niraj</div>
+        <ul class="tasks">
+          <li class="task-outcome">Installers configure triggers once; operators never see double alarms for same event</li>
+          <li class="task-outcome">PTZ and relay trigger actions fire correctly on intrusion</li>
+          <li class="task-effort">Duplicate config not blocked (#391, #388) — New</li>
+          <li class="task-effort">Broken trigger action (#390) — New</li>
+          <li class="task-effort">Copy trigger shortcut (#389) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal C</span> Operator Self-Service Diagnostics</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Live KP gauges; historical threshold graphs; map returns to sensor · <strong>Proof:</strong> TPS operator walkthrough · <strong>Owner:</strong> Aakash</div>
+        <ul class="tasks">
+          <li class="task-outcome">Operators read live weld-zone KP values and historical thresholds without R&D support</li>
+          <li class="task-outcome">Closing detail view returns map to sensor location with highlight</li>
+          <li class="task-effort">Live KP in properties (#387) — New</li>
+          <li class="task-effort">Historical graph (#383), export (#384) — New</li>
+          <li class="task-effort">Map locator (#349) — In Progress</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 KRA 2 WeldSense 2 -->
+  <section class="slide">
+    <div class="slide-label">KRA 2 · Goals D–F</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 2</span><span class="kra-title">WeldSense Field-Ready Product</span></div>
+        <p class="kra-desc">Goals D–F: field claims proof, formal handover, and customer demo capability.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal D</span> Redundant Cut Detection Proof</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-partial">Partial</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> 100% detection on physical wire-cut when primary channel fails over · <strong>Proof:</strong> Signed physical test sheet · <strong>Owner:</strong> Krutan · QA + TPS</div>
+        <ul class="tasks">
+          <li class="task-outcome">Sales and Solutions claim redundant failover with documented evidence — not a software-only promise</li>
+          <li class="task-outcome">Office redundant hardware setup produces signed acceptance test log</li>
+          <li class="task-effort">Physical cut test (#202) — Ready for Test</li>
+          <li class="task-effort">Hardware kit (#199) — Ready for Test</li>
+          <li class="task-effort">Scanning conflict (#386) — New · Connectors (#200) — Needs Info</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal E</span> Formal Handover to Solutions (7-Stage HOTO)</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-blocked">Blocked</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Testing → Docs → Tutorials → Training → Assessment → Handover → TPS Acknowledgment · <strong>Proof:</strong> Written TPS sign-off · <strong>Owner:</strong> Niraj</div>
+        <ul class="tasks">
+          <li class="task-outcome">Solutions and Service own WeldSense deployments — sensor, control panel, and software</li>
+          <li class="task-outcome">TPS provides written acknowledgment that handover is complete</li>
+          <li class="task-effort">Team training on codebase (#197) — <strong>Needs Info — management blocker</strong></li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal F</span> Customer Demo Simulator (Epic #204)</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-partial">Partial</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Simulator passes acceptance; training delivered; demo archived · <strong>Proof:</strong> Demo recording + Solutions acknowledgment · <strong>Owner:</strong> Aakash</div>
+        <ul class="tasks">
+          <li class="task-outcome">Sales/Solutions demo redundant and non-redundant behavior without full hardware kit</li>
+          <li class="task-effort">Epic #204: Architecture, redundant/non-redundant dev, docs — Done</li>
+          <li class="task-effort">Additional features, training — In Progress · Testing — New</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 KRA 3 FenSense -->
+  <section class="slide">
+    <div class="slide-label">KRA 3</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 3</span><span class="kra-title">FenSense Secure &amp; Stable at Customer Sites</span><span class="badge badge-open">Open</span></div>
+        <p class="kra-desc">Customer fence sites run without security findings, false alarm clutter, or broken installer workflows. Taiga: 236 issues total, 130 closed — management tracks 6 goals below.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal A</span> VAPT Security Clearance</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Unique broker credentials; non-default ports; no anonymous MQTT · <strong>Proof:</strong> VAPT clearance note · <strong>Owner:</strong> Niraj</div>
+        <ul class="tasks">
+          <li class="task-outcome">FenSense deployments pass security audit with no open MQTT broker findings</li>
+          <li class="task-effort">Mosquitto auth separation (#524) · Custom ports (#522) · Login UI (#518) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal B</span> Alarms Clear After Sensor Recovery</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Reconnect test — alarms auto-clear; no event queue drops · <strong>Proof:</strong> Site replay log · <strong>Owner:</strong> Aakash</div>
+        <ul class="tasks">
+          <li class="task-outcome">Operators not left with screaming alarms after sensor reconnects</li>
+          <li class="task-outcome">MQTT queue retains events during long sessions without drops</li>
+          <li class="task-effort">Stale alarm (#516) · Offline stuck (#515) · Queue drops (#523) · Popup overlap (#496) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal C</span> Usable UI During Live Intrusions</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Multi-intrusion test — notifications stack cleanly; FencePCB on map · <strong>Owner:</strong> Aakash · TPS</div>
+        <ul class="tasks">
+          <li class="task-outcome">Security operators act during simultaneous multi-sensor events without UI blocking controls</li>
+          <li class="task-effort">Graph layout (#517) · Missing FencePCB icon (#525) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal D</span> Installer Configuration Trusted</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-partial">Near Closure</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Camera validation, trigger CRUD, live visualizer pass Solutions audit · <strong>Owner:</strong> Niraj + Aakash</div>
+        <ul class="tasks">
+          <li class="task-outcome">Solutions engineers configure cameras and triggers without page refresh or empty saves</li>
+          <li class="task-effort"><strong>11 Ready for Test</strong> — cameras (#205–#209, #214, #337) + triggers (#212, #216–#218)</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal E</span> Kakinada Telemetry Reliability</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-blocked">Blocked</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> 72hr soak — no zero-value freeze without recovery · <strong>Owner:</strong> Aakash · Site SPOC</div>
+        <ul class="tasks">
+          <li class="task-outcome">Kakinada site does not require reboots to restore sensor readings</li>
+          <li class="task-effort">Telemetry freeze (#426) — Needs Info — site SPOC input required</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal F</span> Central Device Visibility (shared KRA 6)</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Service queries warranty, license, logs for FenSense fleet · <strong>Owner:</strong> Niraj · Service + Production</div>
+        <ul class="tasks">
+          <li class="task-outcome">Service team tracks any FenSense device from one central registry</li>
+          <li class="task-effort">Extend Liminal-K Q1 registry schema to FenSense — Q2 target per Annual Plan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 KRA 4 Liminal-K 1 -->
+  <section class="slide">
+    <div class="slide-label">KRA 4 · Goals A–D</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 4</span><span class="kra-title">Liminal-K 3.0 Reliable Operations</span><span class="badge badge-open">Open</span></div>
+        <p class="kra-desc">Live Liminal-K sites have trustworthy alerts, usable relay controls, audit-ready logs, and controllers stable for 72+ hours. 189 Taiga issues, 111 closed.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal A</span> Trustworthy Chain Cut &amp; Disconnect Alerts</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Disconnect icon + audio; no false cuts; MQTT heartbeat matches status · <strong>Owner:</strong> Aakash · TPS / Site SPOC</div>
+        <ul class="tasks">
+          <li class="task-outcome">Security staff see AND hear alerts when direct-connect Kore link drops</li>
+          <li class="task-outcome">No false chain-cut alarms during stable operation</li>
+          <li class="task-effort">Missing disconnect icon (#404) · No audio (#403) · False cut (#386) · False controller down (#388) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal B</span> Relay Panel Usable Under Pressure</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> 6-relay grid matches physical state; toggle waits for MQTT ack · <strong>Owner:</strong> Aakash · TPS</div>
+        <ul class="tasks">
+          <li class="task-outcome">Operators toggle 6 relays confidently — large buttons, correct layout, real-time state match</li>
+          <li class="task-effort">6-relay UI redesign (#402) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal C</span> Audit-Ready Logging</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> ISO-8601 timestamps; filters; CSV/XLSX export; intrusion/ack/reset captured · <strong>Owner:</strong> Krutan · Solutions</div>
+        <ul class="tasks">
+          <li class="task-outcome">Solutions and auditors export, filter, and trust log data for compliance reviews</li>
+          <li class="task-effort">8 logging items (#405–#410, #284, #389) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal D</span> Controller Stable for 72+ Hours</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Memory &lt;70%; automated log pruning; clock sync validated · <strong>Proof:</strong> QA soak report · <strong>Owner:</strong> Krutan</div>
+        <ul class="tasks">
+          <li class="task-outcome">No controller hangs or forced reboots at live sites due to log database growth</li>
+          <li class="task-effort">Clock/date sync (#349) — New (hardware backup battery on some controllers)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 KRA 4 Liminal-K 2 -->
+  <section class="slide">
+    <div class="slide-label">KRA 4 · Goals E–G</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 4</span><span class="kra-title">Liminal-K 3.0 Reliable Operations</span></div>
+        <p class="kra-desc">Goals E–G: connectivity, SI demonstrations, and Sanjan camera automation.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal E</span> India Cellular Remote Access</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Remote Vigil session over IoT SIM with secure VPN tunnel · <strong>Owner:</strong> Niraj · Solutions</div>
+        <ul class="tasks">
+          <li class="task-outcome">Solutions access Vigil at cellular-only India sites without on-site IT</li>
+          <li class="task-effort">M2M dev complete per Annual Plan; Sanjan field test remains (#108) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal F</span> Modbus Demonstration Tool for SI Partners</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Simulator demo accepted for customer-facing PLC presentations · <strong>Owner:</strong> Krutan · Solutions / TPS</div>
+        <ul class="tasks">
+          <li class="task-outcome">System integrators prove PLC integration without shipping hardware to every meeting</li>
+          <li class="task-outcome">Standalone UI simulates Liminal-K, WeldSense, FenSense Modbus registers over RS485</li>
+          <li class="task-effort">Build Modbus simulator UI — Annual Plan Q2 deliverable · Post-production ID (#126) — New</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal G</span> Camera Presets Reliable at Sanjan</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Preset save/recall + tour sweep verification log · <strong>Owner:</strong> Aakash · Solutions</div>
+        <ul class="tasks">
+          <li class="task-outcome">Sanjan operators run automated camera sweeps without manual repositioning</li>
+          <li class="task-effort">Preset/tour implementation (#395) — New</li>
+        </ul>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-top:8px;">Epic #353 (Firmware Tilt Alarm) tracked separately under hardware roadmap unless escalated to P0.</p>
+  </section>
+
+  <!-- 11 KRA 5 Client -->
+  <section class="slide">
+    <div class="slide-label">KRA 5</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 5</span><span class="kra-title">Client-Facing Experience</span><span class="badge badge-open">Open</span></div>
+        <p class="kra-desc">KSA retention, Sanjan site operations, and Sales revenue enablement — client-visible results, not internal rendering optimizations.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal A</span> Sanjan Camera Tours Run Without Manual Intervention</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Presets persist; tour completes multiple cycles without drift · <strong>Owner:</strong> Aakash · Solutions</div>
+        <ul class="tasks">
+          <li class="task-outcome">Sanjan site operators rely on automated sweeps — no manual repositioning after preset save</li>
+          <li class="task-effort">Linked to Liminal-K Goal G (#395) — shared delivery path</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal B</span> KSA Client Console Usable Under Multi-Stream Load</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Console responsive with multiple RTSP feeds during operator workflow · <strong>Owner:</strong> Aakash · Ahmed (client SPOC)</div>
+        <ul class="tasks">
+          <li class="task-outcome">Ahmed operates Vigil with multiple live camera feeds without frozen or sluggish UI</li>
+          <li class="task-outcome">No manual refresh needed during live security events</li>
+          <li class="task-effort">Performance investigation from KSA lag reports (#330)</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal C</span> Sales Site Visualization Tool</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Upload photo → overlay product PNG → present in client meeting · <strong>Owner:</strong> Aakash · Sales / Marketing</div>
+        <ul class="tasks">
+          <li class="task-outcome">Sales shows clients how fences, gates, and sensors will look on their actual site photo</li>
+          <li class="task-outcome">Improves close rate and reduces miscommunication in proposals</li>
+          <li class="task-effort">Build overlay tool — Annual Plan Q2 "superimposition of products in site images"</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 KRA 6 Platform -->
+  <section class="slide">
+    <div class="slide-label">KRA 6</div>
+    <div class="kra-block">
+      <div class="kra-head">
+        <div class="kra-title-row"><span class="badge badge-kra">KRA 6</span><span class="kra-title">Platform, Compliance &amp; Production</span><span class="badge badge-open">Open</span></div>
+        <p class="kra-desc">Cross-product infrastructure that unblocks Service operations, certification conversations, and Q2 manufacturing traceability.</p>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal A</span> Central Device Registry (FenSense + WeldSense)</div><div><span class="badge badge-p1">P1</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Query warranty, license, expiry warning, consolidated logs from one service · <strong>Owner:</strong> Niraj · Service + Production</div>
+        <ul class="tasks">
+          <li class="task-outcome">Service team stops losing hours tracking devices individually across the fleet</li>
+          <li class="task-effort">Liminal-K registry started Q1; FenSense + WeldSense extension — Q2 Annual Plan target</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal B</span> UL/CE/FCC Compliance Documentation Pack</div><div><span class="badge badge-p0">P0</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Architecture guide, wiring diagrams, security profiles approved · <strong>Owner:</strong> Niraj · TPS / Compliance</div>
+        <ul class="tasks">
+          <li class="task-outcome">Certification and export market conversations unblocked for WeldSense, Liminal Kore, Configurator</li>
+          <li class="task-effort">Draft and submit documentation pack for TPS/Compliance review</li>
+        </ul>
+      </div>
+
+      <div class="goal">
+        <div class="goal-head"><div class="goal-title"><span class="badge badge-goal">Goal C</span> Q2 Manufacturing Batch Tracking</div><div><span class="badge badge-p2">P2</span> <span class="badge badge-open">Open</span></div></div>
+        <div class="goal-meta"><strong>Success:</strong> Barcode + geotag flow audited for Q2 production batch · <strong>Owner:</strong> Krutan · Production</div>
+        <ul class="tasks">
+          <li class="task-outcome">Production traceability from factory floor to field deployment for Q2 batch</li>
+          <li class="task-effort">Audit and operationalize barcode scanning + geotagging workflow</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 Team -->
+  <section class="slide">
+    <div class="slide-label">Accountability</div>
+    <h2>Goal Ownership by Team Member</h2>
+    <table>
+      <thead><tr><th>Member</th><th>KRAs</th><th>Goals Owned (count)</th><th>Key Sign-offs</th><th>Blockers</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Niraj Rana</strong></td>
+          <td>KRA 2, 3, 4, 6</td>
+          <td>10 goals — WS-B, WS-E · FS-A, D, F · LK-E · Platform A, B</td>
+          <td>VAPT · TPS (HOTO) · Service · Compliance</td>
+          <td>Training #197 blocks WeldSense HOTO</td>
+        </tr>
+        <tr>
+          <td><strong>Krutan Lakeshri</strong></td>
+          <td>KRA 1, 2, 4, 6</td>
+          <td>6 goals — RSA-2 · WS-D · LK-C, D, F · Platform C</td>
+          <td>QA + TPS · Solutions · Production</td>
+          <td>Hardware procurement for redundant test</td>
+        </tr>
+        <tr>
+          <td><strong>Aakash Sharma</strong></td>
+          <td>KRA 1–5</td>
+          <td>14 goals — WS-A,C,F · FS-B,C,D,E · LK-A,B,G · Client A,B,C</td>
+          <td>TPS · Ahmed · Solutions · Sales</td>
+          <td>High goal count — prioritization needed</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warn-box" style="margin-top:12px;"><strong>Management ask:</strong> Confirm Aakash's P0 priority order across KRAs 2, 3, 4, and 5 before mid-quarter.</div>
+  </section>
+
+  <!-- 14 Review -->
+  <section class="slide">
+    <div class="slide-label">Review Rhythm</div>
+    <h2>Bi-Weekly Management Review (30 min)</h2>
+    <p class="subtitle">KRA and goal language only — not engineering task lists.</p>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="card"><h3>1. Trend</h3><p>How many goals moved toward acceptance per KRA? Which KRAs gained new proof documents or sign-offs?</p></div>
+      <div class="card"><h3>2. Variance</h3><p>Which KRAs are At Risk? Business impact if WeldSense HOTO or FenSense VAPT slips past June?</p></div>
+      <div class="card"><h3>3. Root Cause</h3><p>What external dependency blocks goal closure? TPS availability? Hardware? Site SPOC? VAPT scheduling?</p></div>
+      <div class="card"><h3>4. Action</h3><p>What decision does management make this fortnight? Resource allocation? Priority reorder? External engagement?</p></div>
+    </div>
+    <table style="margin-top:14px;">
+      <thead><tr><th>Status</th><th>Definition (at Goal level)</th><th>Management Action</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-done">Done</span></td><td>Acceptance owner signed off; proof archived</td><td>None — KRA rolls up when all goals done</td></tr>
+        <tr><td><span class="badge badge-open">On Track</span></td><td>Outcome tasks progressing toward sign-off</td><td>Monitor only</td></tr>
+        <tr><td><span class="badge badge-risk">At Risk</span></td><td>Acceptance date in doubt</td><td>Discuss mitigation</td></tr>
+        <tr><td><span class="badge badge-blocked">Blocked</span></td><td>Cannot proceed without external decision</td><td>Unblock this fortnight</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 15 Annual Plan -->
+  <section class="slide">
+    <div class="slide-label">Alignment</div>
+    <h2>FY 26-27 Annual Plan → KRA Mapping</h2>
+    <table>
+      <thead><tr><th>Annual Plan Item</th><th>KRA / Goal</th><th>Plan Q2</th><th>Software Q2</th><th>Gap</th></tr></thead>
+      <tbody>
+        <tr><td>Genetec + Milestone integration</td><td>KRA 1 · Goals 1–2</td><td>✅ Complete</td><td><span class="badge badge-done">Closed</span></td><td>Taiga cleanup only</td></tr>
+        <tr><td>WeldSense handover to Solutions</td><td>KRA 2 · Goal E</td><td>❌ Incomplete</td><td><span class="badge badge-blocked">Blocked</span></td><td>Training #197</td></tr>
+        <tr><td>Vigil IoT SIM (India)</td><td>KRA 4 · Goal E</td><td>✅ M2M dev done</td><td><span class="badge badge-open">Open</span></td><td>Sanjan field test</td></tr>
+        <tr><td>Modbus simulator</td><td>KRA 4 · Goal F</td><td>Q2 deliverable</td><td><span class="badge badge-open">Open</span></td><td>Build + Solutions demo</td></tr>
+        <tr><td>Central database</td><td>KRA 6 · Goal A</td><td>FS+WS in Q2</td><td><span class="badge badge-open">Open</span></td><td>Schema + sync</td></tr>
+        <tr><td>Product visualization (Sales)</td><td>KRA 5 · Goal C</td><td>Q2 deliverable</td><td><span class="badge badge-open">Open</span></td><td>Build + Sales demo</td></tr>
+        <tr><td>Multilingual UI</td><td>—</td><td>✅ Complete</td><td>Carry-over</td><td>Not Q2 scope</td></tr>
+      </tbody>
+    </table>
+    <div class="highlight-box" style="margin-top:14px; text-align:center;">
+      <strong>1 KRA closed · 4 goals partial · 2 goals blocked · 20 goals open</strong><br>
+      Structure: KRA (commitment) → Goals (outcomes) → Tasks (proof steps)
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav">
+  <button id="prev" disabled>← Previous</button>
+  <div class="dots" id="dots"></div>
+  <div class="progress"><strong id="current">1</strong> / <span id="total">15</span></div>
+  <button id="next">Next →</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const currentEl = document.getElementById('current');
+  const totalEl = document.getElementById('total');
+  let index = 0;
+  totalEl.textContent = slides.length;
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.title = 'Slide ' + (i + 1);
+    dot.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(dot);
+  });
+  const dots = dotsContainer.querySelectorAll('.dot');
+  function goTo(i) {
+    slides[index].classList.remove('active');
+    dots[index].classList.remove('active');
+    index = Math.max(0, Math.min(i, slides.length - 1));
+    slides[index].classList.add('active');
+    dots[index].classList.add('active');
+    currentEl.textContent = index + 1;
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === slides.length - 1;
+    slides[index].scrollTop = 0;
+  }
+  prevBtn.addEventListener('click', () => goTo(index - 1));
+  nextBtn.addEventListener('click', () => goTo(index + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(index + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(index - 1); }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(slides.length - 1);
+  });
+</script>
+</body>
+</html>

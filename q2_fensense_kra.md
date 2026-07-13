@@ -1,93 +1,103 @@
-# Q2 2026 FenSense Key Result Areas (KRAs) & Tasks
+# Q2 2026 — FenSense Business Outcomes
 
-This document outlines the Key Result Areas (KRAs) and detailed task breakdowns for the **FenSense** project in Q2 2026. The focus is entirely on outcomes and deliverables rather than the engineering effort.
-
----
-
-## 1. MQTT Credentials & Port Hardening (VAPT Remediation) [P0]
-
-* **Owner:** `@Niraj`  
-* **Duration:** 5 Days  
-* **Outcome-Oriented KRA:** Achieve VAPT compliance for MQTT brokers by deploying unique client credentials and secure customized port configurations.
-
-### Mapped Tasks (Detailed Explanations)
-
-*   **[ ] #524: Mosquitto Authentication Separations**  
-    *   *Explanation:* The MQTT broker currently runs without individual authentication profiles, allowing any local device to intercept messages. This task requires modifying `mosquitto.conf` to disable anonymous access and setting up unique username/password pairs for FenSense and Liminal-K controllers to secure client communications.
-*   **[ ] #522: Custom Port Configuration**  
-    *   *Explanation:* Default MQTT ports are flagged as major security risks. This task requires updating the Mosquitto configuration and Vigil configuration templates to use secure, non-standard communication ports, making unauthorized scanning more difficult.
-*   **[ ] #518: Login Page Password Toggler Fix**  
-    *   *Explanation:* A UI bug prevents the eye icon on the login form from correctly toggling password visibility. This task requires updating the React state toggle logic and replacing the icon image assets to ensure standard functionality.
+**Project:** `a1fence-nitin-fensense-product-development` (separate from WeldSense)  
+**Business intent:** Customer fence sites run securely, alarms behave correctly after recovery, and installers trust configuration workflows.
 
 ---
 
-## 2. Alarm Recovery Sticky States & Notification Stacking [P0]
+## Outcome 1 — Security Posture Passes VAPT Review [P0]
 
-* **Owner:** `@Aakash`  
-* **Duration:** 6 Days  
-* **Outcome-Oriented KRA:** Resolve stuck alarms after sensor recovery and ensure multiple intrusion popups stack cleanly in z-index without visual overlap.
+| Field | Detail |
+|---|---|
+| **What changes for the business** | FenSense deployments clear security audits; no open findings on MQTT access |
+| **Success Measure** | VAPT reviewer confirms unique broker credentials, non-default ports, and no anonymous access |
+| **Proof of Closure** | VAPT clearance note or signed remediation confirmation |
+| **Owner** | Niraj |
+| **Acceptance** | Security / VAPT reviewer |
 
-### Mapped Tasks (Detailed Explanations)
-
-*   **[ ] #516: Stale Alarm Cleanup on Reconnection**  
-    *   *Explanation:* When connection dropouts cause sensors to turn orange, the UI remains in an active alarm state even after connection recovers. The developer must rewrite the connection monitoring state logic to check device heartbeat frames and automatically trigger an alarm-clear callback once connection is restored.
-*   **[ ] #515: Auto-Clear Controller Offline Alarms**  
-    *   *Explanation:* Offline alerts trigger alarm notifications that remain active after the controller comes back online. This task requires writing validation checks that verify sensor data streams and clear the offline alarms.
-*   **[ ] #496: UI Overlay z-index Stacking Fix**  
-    *   *Explanation:* During multi-sensor intrusion events, alarm popups overlap and block other UI controls. The developer must update the alert card CSS styling to implement a clean stacking grid layout (e.g., toast container) with correct z-index parameters.
-*   **[ ] #523: Event Queue Hardening for Continuous Alarms**  
-    *   *Explanation:* During prolonged alarm sessions, the MQTT event queue drops incoming messages, causing missed alarm updates. This task requires refactoring the backend listener queue to buffer events in memory and prevent data loss.
-*   **[ ] #517: Properties Panel Graph Layout Adjustments**  
-    *   *Explanation:* The charting canvas wraps incorrectly inside the properties panel, blocking graph labels. The developer must adjust the CSS dimensions and padding properties in the charting library wrapper to ensure graphs are fully visible on all screens.
-*   **[ ] #525: Missing FencePCB Map Icon Fix**  
-    *   *Explanation:* The FencePCB device node is missing from the Vigil map layout. This task requires uploading the correct SVG icon to the asset folder and updating the map renderer to display the icon at its configured coordinates.
-*   **[ ] #402: Verify KP Threshold Updates over MQTT**  
-    *   *Explanation:* Changes to KP thresholds made in the UI occasionally fail to apply to the sensor due to MQTT timeout issues. This task requires implementing a retry mechanism in the settings publisher to confirm receipt of the updated configurations.
-*   **[ ] #426: Telemetry Freeze Root Cause Remediation**  
-    *   *Explanation:* On the Kakinada site, sensor values occasionally freeze at zero, requiring a system reboot. The developer must optimize the sensor data processing loop and write error recovery handlers to restart the service automatically during freezes.
+**Open evidence gaps:** #524, #522 — both **New**.
 
 ---
 
-## 3. General Configurations, Triggers & Camera Integrations [P1]
+## Outcome 2 — Alarms Behave Correctly After Sensor Recovery [P0]
 
-* **Owner:** `@Aakash` / `@Niraj`  
-* **Duration:** Under Vigil General Tasks  
-* **Outcome-Oriented KRA:** Deliver validated camera configuration fields and trigger execution workflows, ensuring correct UI saving and live visualizer updates.
+| Field | Detail |
+|---|---|
+| **What changes for the business** | Operators are not left with screaming alarms after a sensor comes back online; trust in the system is restored |
+| **Success Measure** | Reconnect test: alarms auto-clear within defined window; no stale state after network recovery |
+| **Proof of Closure** | Site replay test log accepted by TPS |
+| **Owner** | Aakash |
+| **Acceptance** | TPS + Site operator |
 
-### Mapped Tasks (Detailed Explanations)
-
-*   **[ ] #212: Restore "Trigger Set Live Visualization"**  
-    *   *Explanation:* The live trigger visualizer tool currently fails to draw alert vectors and boundaries on the camera view. This task requires debugging the canvas overlay rendering script to draw configuration boundaries on active RTSP video feeds.
-*   **[ ] #217: Prevent Duplicate Trigger Configurations**  
-    *   *Explanation:* SIs can accidentally save duplicate triggers for the same camera events. The developer must add validation checks to block duplicates and alert the user.
-*   **[ ] #216 & #218: Auto-Refresh UI on Trigger Modification/Deletion**  
-    *   *Explanation:* Operators must manually refresh the web page to see updates when deleting or editing triggers. The developer must implement React state updates to refresh the trigger lists immediately upon backend confirmation.
-*   **[ ] #205: Camera Configuration Form Validation**  
-    *   *Explanation:* The configuration database accepts empty inputs, causing crashes during stream routing. This task requires adding form-validation checks in the UI and database schemas to prevent saving empty configurations.
-*   **[ ] #206: IP Field Numeric Validation**  
-    *   *Explanation:* The IP input field accepts letters, leading to network connection errors. The developer must add input masks and regex validation rules to only accept standard IP formats.
-*   **[ ] #207: Allow Negative Latitude/Longitude Inputs**  
-    *   *Explanation:* Coordinate fields reject negative values, blocking configuration for sites in the Southern/Western hemispheres. This task requires updating the form validation rules to accept negative numbers.
-*   **[ ] #208: Block Negative Port Values**  
-    *   *Explanation:* The camera port field accepts negative numbers, leading to connection failures. The developer must limit the input field to valid port numbers (0 to 65535).
-*   **[ ] #209: Verify Camera Details Saving Logic**  
-    *   *Explanation:* The UI fails to write camera configurations to the database even when all inputs are correct. The developer must debug SQL write transactions to ensure all camera inputs are saved correctly.
-*   **[ ] #214: Read-Only PTZ Fields**  
-    *   *Explanation:* Users can manually edit PTZ coordinates, causing configuration drift. This task requires setting the coordinate fields to read-only, allowing updates only through the auto-generation scripts.
-*   **[ ] #337: Sync Camera Service States**  
-    *   *Explanation:* The Vigil dashboard continues to show the camera service as running even after it has been stopped. The developer must update the status checker script to verify the service daemon process directly before updating the UI status.
+**Open evidence gaps:** #516, #515, #496, #523 — all **New**.
 
 ---
 
-## 4. FenSense & WeldSense Central Database Setup [P1]
+## Outcome 3 — Operator UI Remains Usable During Live Intrusion Events [P0]
 
-* **Owner:** `@Niraj`  
-* **Duration:** 12 Days  
-* **Outcome-Oriented KRA:** Deliver a central database service indexing distributed logs, licensing, and warranty tracking across FenSense and WeldSense devices.
+| Field | Detail |
+|---|---|
+| **What changes for the business** | Security operators can act during multi-sensor events without UI overlap blocking controls |
+| **Success Measure** | Simultaneous intrusion test: notifications stack cleanly; sensor properties graph fully visible; FencePCB visible on map |
+| **Proof of Closure** | TPS multi-event demo sign-off |
+| **Owner** | Aakash |
+| **Acceptance** | TPS |
 
-### Mapped Tasks (Detailed Explanations)
+**Open evidence gaps:** #517, #525 — **New**.
 
-*   **[ ] Unified Log Consolidation and Database Sync**  
-    *   *Explanation:* Logging databases are currently isolated on each device, making site-wide security audits difficult. This task requires building a central database synchronization daemon that aggregates log records from all devices into a central server.
-*   **[ ] Warranty and Licensing Tracking Schemas**  
-    *   *Explanation:* There is no unified system to track device hardware warranties and licenses. This task requires designing database tables to store device serial numbers, warranty terms, license keys, and expiration dates, with automated warnings for expiring licenses.
+---
+
+## Outcome 4 — Installer Configuration Trusted at Site [P1]
+
+| Field | Detail |
+|---|---|
+| **What changes for the business** | Solutions engineers configure cameras and triggers without workarounds or page refreshes |
+| **Success Measure** | Camera form validation, trigger save/update/delete, and live visualizer pass Solutions configuration audit |
+| **Proof of Closure** | Solutions sign-off on configuration checklist |
+| **Owner** | Niraj, Aakash |
+| **Acceptance** | Solutions |
+
+**Progress:** Camera validation issues (#205–#209, #214, #337) and trigger issues (#212, #216–#218) are **Ready for test** — closest to closure.
+
+---
+
+## Outcome 5 — Live Site Telemetry Reliability (Kakinada) [P1]
+
+| Field | Detail |
+|---|---|
+| **What changes for the business** | Kakinada site does not require reboots to restore sensor readings |
+| **Success Measure** | 72-hour soak: no zero-value freeze without automatic recovery |
+| **Proof of Closure** | Site SPOC confirmation |
+| **Owner** | Aakash |
+| **Acceptance** | Solutions / Site SPOC |
+
+**Open evidence gap:** #426 — **Needs Info**.
+
+---
+
+## Outcome 6 — Central Device Visibility (Shared with WeldSense) [P1]
+
+| Field | Detail |
+|---|---|
+| **What changes for the business** | Service team tracks warranty, license, and logs across all FenSense devices from one place |
+| **Success Measure** | Central registry returns device records for FenSense fleet |
+| **Proof of Closure** | Service team acceptance demo |
+| **Owner** | Niraj |
+| **Acceptance** | Service + Production |
+
+---
+
+## Q2 Closure Summary
+
+| Outcome | Priority | Status |
+|---|---|---|
+| VAPT clearance | P0 | Open |
+| Alarm recovery behavior | P0 | Open |
+| Multi-event UI usability | P0 | Open |
+| Installer configuration trust | P1 | Near acceptance (Ready for test) |
+| Kakinada telemetry stability | P1 | Blocked (Needs Info) |
+| Central device registry | P1 | Open |
+
+---
+
+*236 total FenSense issues exist in Taiga; 130 are already Closed. Management tracks the six outcomes above — not the issue count.*
